@@ -1,0 +1,7 @@
+node_modules/
+.env
+
+# Submitted survey data contains personal info — keep it out of git.
+data/*.json
+data/pdfs/*
+!data/pdfs/.gitkeep

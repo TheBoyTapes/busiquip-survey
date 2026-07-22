@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Busiquip | Survey Responses</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-900:#0a1930;
+    --navy-800:#12294b;
+    --gold-500:#c58f37;
+    --gold-300:#e8b85c;
+    --paper:#f7f8fa;
+    --panel:#ffffff;
+    --ink:#14202f;
+    --ink-soft:#5b6b7c;
+    --line:#e2e6ec;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  header{
+    background:var(--navy-900);
+    color:#fff;
+    padding:26px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  header h1{
+    font-family:'Playfair Display',serif;
+    font-size:20px;
+    margin:0;
+  }
+  header .sub{
+    font-size:12px;
+    color:var(--gold-300);
+    letter-spacing:.5px;
+    text-transform:uppercase;
+    margin-top:4px;
+  }
+  .actions{display:flex; gap:10px;}
+  .actions a, .actions button{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    padding:9px 16px;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,0.25);
+    background:rgba(255,255,255,0.08);
+    color:#fff;
+    text-decoration:none;
+    cursor:pointer;
+  }
+  .actions a:hover, .actions button:hover{background:rgba(255,255,255,0.16);}
+
+  main{max-width:1100px; margin:0 auto; padding:28px 24px 60px;}
+
+  .count{font-size:13px; color:var(--ink-soft); margin-bottom:14px;}
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    background:var(--panel);
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 8px 24px -12px rgba(10,25,48,0.18);
+  }
+  thead th{
+    text-align:left;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    color:var(--ink-soft);
+    padding:14px 16px;
+    border-bottom:1px solid var(--line);
+    background:#fbfbfc;
+  }
+  tbody td{
+    padding:14px 16px;
+    font-size:13.5px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fafbfc;}
+  .company{font-weight:600; color:var(--navy-900);}
+  .muted{color:var(--ink-soft); font-size:12px;}
+  .dl-btn{
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--navy-900);
+    background:#fdf6e9;
+    border:1px solid var(--gold-500);
+    padding:6px 12px;
+    border-radius:7px;
+    text-decoration:none;
+    white-space:nowrap;
+  }
+  .dl-btn:hover{background:var(--gold-500); color:#fff;}
+  .empty{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Busiquip — Survey Responses</h1>
+    <div class="sub">Digital Transformation Survey · Admin</div>
+  </div>
+  <div class="actions">
+    <a href="/export.csv">Export CSV</a>
+    <button id="refreshBtn">Refresh</button>
+  </div>
+</header>
+
+<main>
+  <div class="count" id="count"></div>
+  <div id="tableWrap"></div>
+</main>
+
+<script>
+async function loadResponses(){
+  const res = await fetch('/api/responses');
+  if (!res.ok) {
+    document.getElementById('tableWrap').innerHTML = '<div class="empty">Could not load responses.</div>';
+    return;
+  }
+  const data = await res.json();
+  document.getElementById('count').textContent = `${data.length} response${data.length === 1 ? '' : 's'}`;
+
+  if (data.length === 0){
+    document.getElementById('tableWrap').innerHTML = '<div class="empty">No survey responses yet.</div>';
+    return;
+  }
+
+  const rows = data.map(r => `
+    <tr>
+      <td class="company">${escapeHtml(r.company)}</td>
+      <td>${escapeHtml(r.respondent)}</td>
+      <td>${escapeHtml(r.email)}</td>
+      <td>${escapeHtml(r.phone)}</td>
+      <td class="muted">${new Date(r.submittedAt).toLocaleString()}</td>
+      <td><a class="dl-btn" href="/download/${r.id}">Download PDF</a></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('tableWrap').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Respondent</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Submitted</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str ?? '';
+  return div.innerHTML;
+}
+
+document.getElementById('refreshBtn').addEventListener('click', loadResponses);
+loadResponses();
+</script>
+</body>
+</html>
